@@ -1,6 +1,6 @@
 ---
 layout: default
-title: YD2AFV-WX
+title: YD2AFV
 ---
 
 <style>
