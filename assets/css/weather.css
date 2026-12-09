@@ -1,0 +1,147 @@
+#weather-app {
+  font-family: 'Lato', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  color: #333;
+  margin-top: 10px;
+}
+
+.weather-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #e5e5e5;
+  padding-bottom: 8px;
+  margin-bottom: 16px;
+}
+
+.weather-header h2 {
+  margin: 0;
+  border: none;
+}
+
+.badge {
+  background: #f0f4f8;
+  color: #267cb9;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 0.85em;
+  font-weight: bold;
+}
+
+.card {
+  background: #fafafa;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  padding: 16px;
+  margin-bottom: 20px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+
+.current-main {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.temp-big {
+  font-size: 2.8em;
+  font-weight: 700;
+  color: #222;
+  line-height: 1;
+}
+
+.weather-status {
+  font-size: 1.1em;
+  color: #267cb9;
+  font-weight: 600;
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  border-top: 1px solid #eaeaea;
+  padding-top: 12px;
+}
+
+.metric-item span {
+  display: block;
+  font-size: 0.8em;
+  color: #777;
+}
+
+.metric-item strong {
+  font-size: 1.05em;
+  color: #222;
+}
+
+.daily-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.daily-card {
+  background: #ffffff;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  padding: 14px;
+  text-align: center;
+}
+
+.daily-date {
+  font-weight: bold;
+  color: #267cb9;
+  margin-bottom: 8px;
+  font-size: 0.95em;
+}
+
+.daily-temp {
+  font-size: 1.25em;
+  font-weight: bold;
+  margin: 6px 0;
+}
+
+.daily-sub {
+  font-size: 0.82em;
+  color: #666;
+  line-height: 1.5;
+}
+
+.table-wrapper {
+  overflow-x: auto;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+}
+
+#hourly-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88em;
+  margin: 0;
+}
+
+#hourly-table th {
+  background: #f4f4f4;
+  color: #333;
+  font-weight: bold;
+  text-align: left;
+  padding: 10px;
+  border-bottom: 2px solid #ddd;
+}
+
+#hourly-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid #eee;
+}
+
+#hourly-table tr:nth-child(even) {
+  background-color: #fcfcfc;
+}
+
+.rain-highlight {
+  color: #1a73e8;
+  font-weight: bold;
+}
