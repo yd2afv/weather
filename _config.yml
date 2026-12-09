@@ -1,0 +1,4 @@
+theme: jekyll-theme-minimal
+title: Monitor Cuaca Lokal
+description: Prakiraan cuaca real-time berbasis Open-Meteo API
+show_downloads: false
