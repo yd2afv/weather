@@ -1,4 +1,3 @@
-theme: jekyll-theme-minimal
-title: Weather
-description: Prakiraan cuaca Batuanten, Banyumas
-show_downloads: false
+theme: jekyll-theme-modernist
+title: Prakiraan Cuaca Lokal
+description: Pemantauan cuaca real-time berbasis Open-Meteo API
