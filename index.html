@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dasbor Prakiraan Cuaca - Banyumas</title>
+    <script src="https://tailwindcss.com"></script>
+    <link href="https://cloudflare.com" rel="stylesheet">
+    <style>
+        @import url('https://googleapis.com');
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+            min-height: 100vh;
+            color: #f8fafc;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+        /* Custom Scrollbar untuk Prakiraan Per Jam */
+        ::-webkit-scrollbar {
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.25);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.4);
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-6xl mx-auto">
+        <!-- Header -->
+        <header class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+            <div>
+                <h1 class="text-2xl md:text-3xl font-bold tracking-tight flex items-center gap-3">
+                    <i class="fa-solid fa-cloud-sun-rain text-sky-400"></i>
+                    Monitor Cuaca Lokal
+                </h1>
+                <p id="location-info" class="text-slate-300 text-sm mt-1">Memuat koordinat...</p>
+            </div>
+            <div class="flex items-center gap-3">
+                <span id="last-updated" class="text-xs text-slate-300 bg-white/10 px-3 py-1.5 rounded-full">
+                    Memperbarui...
+                </span>
+                <button onclick="fetchWeatherData()" class="bg-sky-500 hover:bg-sky-600 text-white px-4 py-1.5 rounded-full text-sm font-medium transition flex items-center gap-2 shadow-lg">
+                    <i class="fa-solid fa-rotate-right"></i> Segarkan
+                </button>
+            </div>
+        </header>
+
+        <!-- Loading State -->
+        <div id="loading" class="text-center py-20">
+            <i class="fa-solid fa-circle-notch fa-spin text-4xl text-sky-400 mb-3"></i>
+            <p class="text-slate-300">Mengambil data cuaca terbaru dari Open-Meteo...</p>
+        </div>
+
+        <!-- Error State -->
+        <div id="error-box" class="hidden bg-red-500/20 border border-red-500 text-red-200 p-4 rounded-xl mb-6">
+            <p id="error-message">Gagal memuat data cuaca.</p>
+        </div>
+
+        <!-- Main Content -->
+        <main id="weather-content" class="hidden space-y-6">
+            
+            <!-- Bagian 1: Cuaca Saat Ini -->
+            <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Kartu Suhu Utama -->
+                <div class="glass-card rounded-2xl p-6 flex flex-col justify-between relative overflow-hidden">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <span class="text-xs uppercase tracking-wider text-sky-300 font-semibold">Saat Ini</span>
+                            <h2 id="current-temp" class="text-6xl font-bold mt-2">--°C</h2>
+                            <p id="current-condition" class="text-lg text-slate-200 mt-2 font-medium">--</p>
+                        </div>
+                        <div id="current-icon" class="text-5xl text-amber-300">
+                            <i class="fa-solid fa-sun"></i>
+                        </div>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-white/10 flex justify-between text-sm text-slate-300">
+                        <span>Curah Hujan: <strong id="current-rain" class="text-white">-- mm</strong></span>
+                        <span>Elevasi: <strong id="elevation" class="text-white">-- m</strong></span>
+                    </div>
+                </div>
+
+                <!-- Detail Kondisi Saat Ini -->
+                <div class="glass-card rounded-2xl p-6 lg:col-span-2 grid grid-cols-2 sm:grid-cols-3 gap-4">
+                    <div class="bg-white/5 p-4 rounded-xl">
+                        <div class="text-slate-400 text-xs mb-1 flex items-center gap-2">
+                            <i class="fa-solid fa-droplet text-sky-400"></i> Kelembapan
+                        </div>
+                        <p id="current-humidity" class="text-2xl font-bold">--%</p>
+                    </div>
+                    <div class="bg-white/5 p-4 rounded-xl">
+                        <div class="text-slate-400 text-xs mb-1 flex items-center gap-2">
+                            <i class="fa-solid fa-wind text-teal-400"></i> Kecepatan Angin
+                        </div>
+                        <p id="current-wind" class="text-2xl font-bold">-- km/j</p>
+                    </div>
+                    <div class="bg-white/5 p-4 rounded-xl">
+                        <div class="text-slate-400 text-xs mb-1 flex items-center gap-2">
+                            <i class="fa-solid fa-hurricane text-amber-400"></i> Hembusan Angin
+                        </div>
+                        <p id="current-gusts" class="text-2xl font-bold">-- km/j</p>
+                    </div>
+                    <div class="bg-white/5 p-4 rounded-xl">
+                        <div class="text-slate-400 text-xs mb-1 flex items-center gap-2">
+                            <i class="fa-regular fa-compass text-indigo-400"></i> Arah Angin
+                        </div>
+                        <p id="current-wind-dir" class="text-2xl font-bold">--°</p>
+                    </div>
+                    <div class="bg-white/5 p-4 rounded-xl">
+                        <div class="text-slate-400 text-xs mb-1 flex items-center gap-2">
+                            <i class="fa-solid fa-gauge-high text-rose-400"></i> Tekanan Udara
+                        </div>
+                        <p id="current-pressure" class="text-2xl font-bold">-- hPa</p>
+                    </div>
+                    <div class="bg-white/5 p-4 rounded-xl">
+                        <div class="text-slate-400 text-xs mb-1 flex items-center gap-2">
+                            <i class="fa-solid fa-clock text-emerald-400"></i> Zona Waktu
+                        </div>
+                        <p id="timezone-info" class="text-lg font-bold truncate">--</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Bagian 2: Prakiraan Harian (3 Hari) -->
+            <section>
+                <h3 class="text-lg font-semibold mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-calendar-days text-sky-400"></i> Prakiraan 3 Hari ke Depan
+                </h3>
+                <div id="daily-container" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- Kartu harian akan di-render oleh JavaScript -->
+                </div>
+            </section>
+
+            <!-- Bagian 3: Prakiraan Per Jam -->
+            <section class="glass-card rounded-2xl p-6">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-2">
+                    <h3 class="text-lg font-semibold flex items-center gap-2">
+                        <i class="fa-solid fa-hourglass-half text-sky-400"></i> Prakiraan Per Jam (72 Jam)
+                    </h3>
+                    <span class="text-xs text-slate-300">Geser ke samping untuk melihat jam berikutnya &rarr;</span>
+                </div>
+                
+                <div id="hourly-container" class="flex overflow-x-auto gap-4 pb-4">
+                    <!-- Kartu per jam akan di-render oleh JavaScript -->
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Footer -->
+        <footer class="mt-10 text-center text-xs text-slate-400">
+            <p>Data cuaca disediakan secara otomatis oleh <a href="https://open-meteo.com/" target="_blank" class="underline hover:text-white">Open-Meteo API</a>.</p>
+        </footer>
+    </div>
+
+    <script>
+        // URL API sesuai permintaan Anda
+        const API_URL = "https://api.open-meteo.com/v1/forecast?latitude=-7.43576&longitude=109.1268962&daily=temperature_2m_max,temperature_2m_min,wind_speed_10m_max,wind_gusts_10m_max,rain_sum&hourly=temperature_2m,relative_humidity_2m,rain,surface_pressure,visibility,wind_speed_10m,wind_direction_10m,wind_gusts_10m,soil_temperature_6cm&models=best_match&current=temperature_2m,rain,relative_humidity_2m,wind_speed_10m,wind_direction_10m,surface_pressure,wind_gusts_10m&timezone=Asia%2FBangkok&forecast_days=3";
+
+        // Fungsi mengubah derajat arah angin menjadi arah mata angin
+        function getWindDirection(degree) {
+            const directions = ['Utara', 'Timur Laut', 'Timur', 'Tenggara', 'Selatan', 'Barat Daya', 'Barat', 'Barat Laut'];
+            const index = Math.round(((degree %= 360) < 0 ? degree + 360 : degree) / 45) % 8;
+            return `${degree}° (${directions[index]})`;
+        }
+
+        // Fungsi format tanggal bahasa Indonesia
+        function formatDate(dateString) {
+            const options = { weekday: 'long', day: 'numeric', month: 'short' };
+            return new Date(dateString).toLocaleDateString('id-ID', options);
+        }
+
+        // Fungsi utama mengambil data dari API
+        async function fetchWeatherData() {
+            const loading = document.getElementById('loading');
+            const content = document.getElementById('weather-content');
