@@ -1,6 +1,6 @@
 ---
 layout: default
-title: Prakiraan Cuaca
+title: Weather
 ---
 
 <link rel="stylesheet" href="{{ '/assets/css/weather.css' | relative_url }}">
